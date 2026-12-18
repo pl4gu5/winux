@@ -1,0 +1,14 @@
+pub mod apt;
+pub mod clear;
+pub mod date;
+pub mod editor;
+pub mod free;
+pub mod hostname;
+pub mod kill;
+pub mod man;
+pub mod ps;
+pub mod sleep;
+pub mod sudo;
+pub mod top;
+pub mod uname;
+pub mod whoami;

@@ -1,0 +1,12 @@
+# Sample ~/.winuxrc configuration for winux
+# Copy to %USERPROFILE%\.winuxrc to customize your shell.
+
+alias ll='ls -la --color=auto'
+alias la='ls -A --color=auto'
+alias l='ls -lh --color=auto'
+alias grep='grep --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+
+export EDITOR='nano'
+export PAGER='cat'

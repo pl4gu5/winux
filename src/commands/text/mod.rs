@@ -1,0 +1,14 @@
+pub mod awk;
+pub mod cut;
+pub mod diff;
+pub mod grep;
+pub mod head;
+pub mod printf;
+pub mod sed;
+pub mod sort;
+pub mod tail;
+pub mod tee;
+pub mod tr;
+pub mod uniq;
+pub mod wc;
+pub mod xargs;

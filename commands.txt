@@ -1,0 +1,179 @@
+================================================================================
+                    LINUX COMMANDS -> WINDOWS EQUIVALENTS
+================================================================================
+Format:
+  Linux Command        | Windows CMD              | PowerShell                    | winux Support
+--------------------------------------------------------------------------------
+Note: "native" = implemented natively in Rust inside winux
+      "builtin" = shell built-in inside winux
+      "mapped" = translated via config/mappings.toml
+      "fallback" = runs Windows executable from PATH if installed
+      "not supported" = Linux/kernel-specific or not included yet
+
+================================================================================
+1. FILES & DIRECTORIES
+================================================================================
+ls                     | dir                      | Get-ChildItem (ls)            | native
+ls -la                 | dir /a                   | Get-ChildItem -Force          | native
+ls -l                  | dir                      | Get-ChildItem                 | native
+ls -R                  | dir /s                   | Get-ChildItem -Recurse        | native
+cd <dir>               | cd /d <dir>              | Set-Location (cd)             | builtin
+pwd                    | cd                       | Get-Location (pwd)            | builtin
+mkdir <dir>            | mkdir <dir>              | New-Item -ItemType Directory  | native
+mkdir -p a/b/c         | mkdir a\b\c              | New-Item -ItemType Directory -Force | native
+rmdir <dir>            | rmdir <dir>              | Remove-Item <dir>             | native
+rm <file>              | del <file>               | Remove-Item <file>            | native
+rm -rf <dir>           | rmdir /s /q <dir>        | Remove-Item -Recurse -Force   | native
+cp <src> <dst>         | copy <src> <dst>         | Copy-Item <src> <dst>         | native
+cp -r <src> <dst>      | xcopy /e /i <src> <dst>  | Copy-Item -Recurse            | native
+mv <src> <dst>         | move <src> <dst>         | Move-Item <src> <dst>         | native
+rename / mv file       | ren <old> <new>          | Rename-Item <old> <new>       | native (rename & mv)
+touch <file>           | type nul > <file>        | New-Item -ItemType File       | native
+cat <file>             | type <file>              | Get-Content <file>            | native
+more / less <file>     | more <file>              | more <file> / Out-Host -Paging| fallback (more)
+find . -name "*.txt"   | dir /s /b *.txt          | Get-ChildItem -Recurse -Filter *.txt | native
+ln <target> <link>     | mklink /H <link> <target>| New-Item -ItemType HardLink   | native
+ln -s <target> <link>  | mklink <link> <target>   | New-Item -ItemType SymbolicLink| native (needs Dev Mode/admin)
+stat <file>            | dir /q <file>            | Get-Item <file> | Format-List | native
+file <file>            | (no built-in)            | (no built-in)                 | native
+tree                   | tree /f                  | tree /f                       | fallback (tree.com)
+du -sh <dir>           | (no simple built-in)     | (Get-ChildItem -Recurse | Measure-Object Length -Sum).Sum | native
+df -h                  | wmic logicaldisk get size,freespace | Get-PSDrive -PSProvider FileSystem | native
+chmod +w / -w <file>   | attrib -R / +R <file>    | Set-ItemProperty -Name IsReadOnly | native (read-only bit)
+chown <owner> <file>   | icacls / takeown         | Set-Acl                       | native (icacls /setowner)
+basename <path>        | (for %%F in (p) do %%~nxF)| Split-Path -Leaf              | native
+dirname <path>         | (for %%F in (p) do %%~dpF)| Split-Path -Parent            | native
+realpath <path>        | (for %%F in (p) do %%~fF)| Resolve-Path                  | native
+mount / umount         | mountvol / diskpart      | Mount-DiskImage / Dismount-DiskImage | native (list drives)
+
+================================================================================
+2. TEXT PROCESSING & SEARCHING
+================================================================================
+grep <pat> <file>      | findstr <pat> <file>     | Select-String <pat> <file>    | native
+grep -i <pat> <file>   | findstr /i <pat> <file>  | Select-String <pat> <file>    | native
+grep -r <pat> <dir>    | findstr /s <pat> <dir>\* | Get-ChildItem -Recurse | Select-String | native
+grep -n <pat> <file>   | findstr /n <pat> <file>  | Select-String <pat> <file>    | native
+grep -v <pat> <file>   | findstr /v <pat> <file>  | Select-String -NotMatch       | native
+grep -c <pat> <file>   | find /c "<pat>" <file>   | (Select-String <pat>).Count   | native
+head -n 10 <file>      | (no built-in)            | Get-Content -Head 10 <file>   | native
+tail -n 10 <file>      | (no built-in)            | Get-Content -Tail 10 <file>   | native
+tail -f <file>         | (no built-in)            | Get-Content -Wait <file>      | native
+wc -l <file>           | find /c /v "" <file>     | (Get-Content <file> | Measure-Object -Line).Lines | native
+wc -w / -c             | (no built-in)            | Measure-Object -Word / -Character | native
+sort <file>            | sort <file>              | Sort-Object                   | native
+sort -r <file>         | sort /r <file>           | Sort-Object -Descending       | native
+sort -u <file>         | (no built-in)            | Sort-Object -Unique           | native
+uniq <file>            | (no built-in)            | Get-Unique                    | native
+cut -d : -f 1          | for /f "tokens=1 delims=:" | $_.Split(':')[0]            | native
+tr a-z A-Z             | (no built-in)            | $_.ToUpper()                  | native
+sed 's/a/b/g'          | (no built-in)            | -replace 'a','b'              | native (basic subset)
+awk '{print $1}'       | for /f "tokens=1"        | ($_.Split())[0]               | native (basic subset)
+diff <f1> <f2>         | fc <f1> <f2>             | Compare-Object (Get-Content f1) (Get-Content f2) | native
+tee <file>             | (no built-in)            | Tee-Object <file>             | native
+xargs <cmd>            | for /f %i in (...) do cmd %i | ForEach-Object { cmd $_ } | native
+echo <text>            | echo <text>              | Write-Output (echo)           | builtin
+printf                 | (no built-in)            | "{0}" -f $val                 | native
+rev / tac / nl         | (no built-in)            | (custom PowerShell pipeline)  | not supported
+strings / hexdump / xxd| certutil -encodehex      | Format-Hex                    | not supported
+
+================================================================================
+3. SYSTEM, PROCESSES & HARDWARE
+================================================================================
+ps                     | tasklist                 | Get-Process                   | native
+ps aux / ps -ef        | tasklist /v              | Get-Process | Format-Table    | native
+top                    | taskmgr (GUI)            | Get-Process | Sort CPU -Desc  | native (simplified)
+kill <pid>             | taskkill /PID <pid>      | Stop-Process -Id <pid>        | native
+kill -9 <pid>          | taskkill /F /PID <pid>   | Stop-Process -Force -Id <pid> | native
+pkill <name>           | taskkill /IM <name>.exe  | Stop-Process -Name <name>     | not supported
+free -h                | systeminfo | find "Memory"| Get-CimInstance Win32_OperatingSystem | native
+uname -a               | ver & systeminfo         | [Environment]::OSVersion      | native
+hostname               | hostname                 | hostname / $env:COMPUTERNAME  | native
+whoami                 | whoami                   | whoami / $env:USERNAME        | native
+id                     | whoami /all              | whoami /all                   | not supported
+uptime                 | net stats workstation    | (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime | not supported
+date                   | date /t & time /t        | Get-Date                      | native
+cal                    | (no built-in)            | (no built-in)                 | not supported
+sleep <sec>            | timeout /t <sec>         | Start-Sleep -Seconds <sec>    | native
+clear                  | cls                      | Clear-Host (cls)              | native
+shutdown -h now        | shutdown /s /t 0         | Stop-Computer                 | fallback (shutdown.exe)
+reboot                 | shutdown /r /t 0         | Restart-Computer              | not supported
+lscpu                  | wmic cpu get name,numberofcores | Get-CimInstance Win32_Processor | not supported
+lsblk                  | diskpart (list disk)     | Get-Disk                      | not supported
+lsusb / lspci          | pnputil /enum-devices    | Get-PnpDevice                 | not supported
+dmesg                  | eventvwr (GUI)           | Get-EventLog / Get-WinEvent   | not supported
+env                    | set                      | Get-ChildItem Env:            | builtin
+export VAR=val         | set VAR=val              | $env:VAR = "val"              | builtin
+unset VAR              | set VAR=                 | Remove-Item Env:VAR           | builtin
+alias name='cmd'       | doskey name=cmd          | Set-Alias name cmd            | builtin
+unalias name           | doskey name=             | Remove-Alias name             | builtin
+history                | doskey /history          | Get-History                   | builtin
+which <cmd>            | where <cmd>              | Get-Command <cmd>             | builtin
+type <cmd>             | where <cmd>              | Get-Command <cmd>             | builtin
+man / help <cmd>       | help <cmd> / <cmd> /?    | Get-Help <cmd>                | native
+source <file>          | call <file>              | . <file>                      | builtin
+sudo <cmd>             | runas /user:Administrator| Start-Process -Verb RunAs     | native (UAC prompt)
+exit                   | exit                     | exit                          | builtin
+jobs / fg / bg         | (no built-in)            | Get-Job / Receive-Job / Start-Job | builtin (partial)
+crontab                | schtasks                 | Register-ScheduledTask        | not supported
+systemctl              | sc / net start / net stop| Get-Service / Start-Service / Stop-Service | not supported
+
+================================================================================
+4. NETWORKING
+================================================================================
+ifconfig               | ipconfig /all            | Get-NetIPAddress              | mapped -> ipconfig
+ip addr / ip a         | ipconfig /all            | Get-NetIPConfiguration        | mapped -> ipconfig
+ip route               | route print              | Get-NetRoute                  | mapped -> ipconfig
+ping -c 4 <host>       | ping -n 4 <host>         | Test-Connection -Count 4      | native wrapper -> ping.exe
+traceroute <host>      | tracert <host>           | Test-NetConnection -TraceRoute| mapped -> tracert
+nslookup <domain>      | nslookup <domain>        | Resolve-DnsName <domain>      | mapped -> nslookup
+dig <domain>           | nslookup <domain>        | Resolve-DnsName <domain>      | not supported
+netstat -tuln          | netstat -an              | Get-NetTCPConnection          | mapped -> netstat
+ss -tuln               | netstat -ano             | Get-NetTCPConnection          | not supported
+arp -a                 | arp -a                   | Get-NetNeighbor               | mapped -> arp
+route                  | route print              | Get-NetRoute                  | mapped -> route
+curl <url>             | curl.exe <url> (Win10+)  | Invoke-WebRequest / Invoke-RestMethod | native (ureq HTTP/HTTPS)
+wget <url>             | curl.exe -O <url>        | Invoke-WebRequest -OutFile    | native (ureq HTTP/HTTPS)
+ssh user@host          | ssh user@host (OpenSSH)  | ssh user@host                 | fallback (ssh.exe)
+scp src dst            | scp src dst (OpenSSH)    | scp src dst                   | fallback (scp.exe)
+sftp user@host         | sftp user@host (OpenSSH) | sftp user@host                | fallback (sftp.exe)
+nc / netcat            | (no built-in)            | Test-NetConnection -Port      | not supported
+iptables / ufw         | netsh advfirewall        | New-NetFirewallRule           | not supported
+
+================================================================================
+5. ARCHIVES & COMPRESSION
+================================================================================
+tar -cf a.tar <dir>    | tar -cf a.tar <dir>      | tar -cf a.tar <dir>           | native
+tar -czf a.tar.gz <dir>| tar -czf a.tar.gz <dir>  | tar -czf a.tar.gz <dir>       | native
+tar -xzf a.tar.gz      | tar -xzf a.tar.gz        | tar -xzf a.tar.gz             | native
+tar -tzf a.tar.gz      | tar -tzf a.tar.gz        | tar -tzf a.tar.gz             | native
+zip -r a.zip <dir>     | (use tar -a -cf a.zip)   | Compress-Archive              | native
+unzip a.zip            | (use tar -xf a.zip)      | Expand-Archive                | native
+gzip / gunzip          | (no built-in)            | (System.IO.Compression)       | not supported (use tar -z)
+
+================================================================================
+6. EDITORS & DESKTOP UTILITIES
+================================================================================
+nano <file>            | notepad <file>           | notepad <file>                | native (nano -> vim -> code -> notepad)
+vim / vi <file>        | notepad <file>           | notepad <file>                | native (vim -> nvim -> nano -> code -> notepad)
+open / xdg-open <f>    | start "" <f>             | Invoke-Item <f>               | mapped -> cmd /c start
+pbcopy / xclip         | clip                     | Set-Clipboard                 | mapped -> clip
+pbpaste                | (no built-in)            | Get-Clipboard                 | not supported
+
+================================================================================
+7. CHECKSUMS & MISC
+================================================================================
+md5sum <file>          | certutil -hashfile <file> MD5    | Get-FileHash -Algorithm MD5    | not supported
+sha256sum <file>       | certutil -hashfile <file> SHA256 | Get-FileHash -Algorithm SHA256 | not supported
+base64                 | certutil -encode/-decode         | [Convert]::ToBase64String      | not supported
+yes                    | (no built-in)                    | while($true){"y"}              | not supported
+seq 1 10               | (for /l %i in (1,1,10) do echo %i)| 1..10                        | not supported
+watch -n 2 <cmd>       | (loop with timeout)              | while($true){cls; cmd; sleep 2}| not supported
+apt install <pkg>      | winget install <pkg>     | winget install <pkg>          | native (winget + scoop fallback)
+apt-get install <pkg>  | winget install <pkg>     | winget install <pkg>          | native (winget + scoop fallback)
+apt search <query>     | winget search <query>    | winget search <query>         | native (winget + scoop fallback)
+apt remove <pkg>       | winget uninstall <pkg>   | winget uninstall <pkg>        | native (winget + scoop fallback)
+apt update / upgrade   | winget source update / upgrade --all | winget upgrade --all | native (winget + scoop fallback)
+git                    | git                              | git                            | fallback (git.exe)
+python / python3       | python / py                      | python / py                    | fallback (python.exe)
+node / npm             | node / npm                       | node / npm                     | fallback (node.exe / npm.cmd)
+code                   | code                             | code                           | fallback (code.cmd)

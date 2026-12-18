@@ -1,0 +1,75 @@
+# Data-driven command mapping table for winux.
+# Users can override or extend these rules in ~/.config/winux/mappings.toml
+#
+# Each entry maps a Linux command name to a Windows command/executable.
+# Flags are translated explicitly per command; unmapped args pass through verbatim.
+
+[commands.ifconfig]
+target = "ipconfig"
+description = "Display Windows network interface configuration"
+default_args = ["/all"]
+[commands.ifconfig.flags]
+"-a" = "/all"
+"--all" = "/all"
+
+[commands.ip]
+target = "ipconfig"
+description = "Simplified mapping for ip addr/link"
+default_args = []
+[commands.ip.subcommands]
+"addr" = ["/all"]
+"a" = ["/all"]
+"link" = ["/all"]
+"route" = []
+
+[commands.traceroute]
+target = "tracert"
+description = "Trace packet route to network host"
+[commands.traceroute.flags]
+"-n" = "-d"
+"-m" = "-h"
+"-w" = "-w"
+
+[commands.nslookup]
+target = "nslookup"
+description = "Query DNS records"
+
+[commands.netstat]
+target = "netstat"
+description = "Display network connections and listening ports"
+[commands.netstat.flags]
+"-t" = "-p tcp"
+"-u" = "-p udp"
+"-l" = "-an"
+"-n" = "-n"
+"-p" = "-o"
+"-a" = "-a"
+
+[commands.open]
+target = "cmd"
+description = "Open file or URL with the default Windows application"
+default_args = ["/c", "start", ""]
+
+[commands.xdg-open]
+target = "cmd"
+description = "Open file or URL with the default Windows application"
+default_args = ["/c", "start", ""]
+
+[commands.pbcopy]
+target = "clip"
+description = "Copy stdin to Windows clipboard"
+
+[commands.clip]
+target = "clip"
+description = "Copy stdin to Windows clipboard"
+
+[commands.arp]
+target = "arp"
+description = "Display or modify ARP cache"
+[commands.arp.flags]
+"-n" = "-a"
+"-a" = "-a"
+
+[commands.route]
+target = "route"
+description = "Display or modify IP routing table"
