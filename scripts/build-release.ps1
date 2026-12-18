@@ -38,8 +38,9 @@ $StageDir = Join-Path $env:TEMP "winux-v$Version-source"
 if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
 New-Item -ItemType Directory -Force -Path $StageDir | Out-Null
 
-$Items = @("assets", "config", "docs", "installer", "scripts", "src", "tests",
-           "build.rs", "Cargo.toml", "Cargo.lock", "README.md", "commands.txt", ".gitignore")
+$Items = @(".github", "assets", "config", "docs", "installer", "scripts", "src", "tests",
+           "build.rs", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE",
+           "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", ".gitignore")
 foreach ($item in $Items) {
     $src = Join-Path $RepoRoot $item
     if (Test-Path $src) {

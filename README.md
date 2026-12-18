@@ -4,6 +4,14 @@
 
 <h1 align="center">winux — LinuxShell for Windows</h1>
 
+<p align="center">
+  <a href="https://github.com/pl4gu5/winux/actions/workflows/ci.yml"><img src="https://github.com/pl4gu5/winux/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/pl4gu5/winux/releases/latest"><img src="https://img.shields.io/github/v/release/pl4gu5/winux?color=22c55e" alt="Latest Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6.svg" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/built%20with-Rust-orange.svg" alt="Built with Rust" />
+</p>
+
 A standalone, single-executable interactive shell for Windows 10/11 that runs standard Linux/Bash commands natively—no WSL, no Cygwin, no MSYS2, and no admin rights required for normal use.
 
 ```text
@@ -204,7 +212,7 @@ Common Linux package names (like `nano`, `vim`, `neovim`, `jq`, `ripgrep`, `fd`,
 
 ## Full Command Reference File
 
-See [`commands.txt`](commands.txt) for a complete plain-text cheatsheet comparing Linux commands to their Windows CMD, PowerShell, and `winux` equivalents.
+See [`docs/commands.txt`](docs/commands.txt) for a complete plain-text cheatsheet comparing Linux commands to their Windows CMD, PowerShell, and `winux` equivalents.
 
 ---
 
@@ -219,3 +227,14 @@ Tests live under `tests/`:
 - `path_tests.rs` — `/c/` & `/mnt/c/` ↔ `C:\`, `~`, prompt formatting, external arg heuristics, globs, `$PATH` roundtrip, `mappings.toml`
 - `commands_tests.rs` — file, text, pipeline, path, system, archive (`tar.gz`/`zip`), scripting, exit codes, redirections, permission warnings
 - `integration_tests.rs` — end-to-end execution of `winux.exe -c`, `.sh` scripts, exit code `127`, `--version`/`--help`
+
+Every push to `main` also runs a **clean-machine verification job** on a fresh `windows-latest` GitHub Actions runner (no repo checkout, no Rust toolchain) that installs `winux-setup.exe --silent`, checks all installed files/shortcuts/`PATH`/registry entries, exercises the command matrix, and verifies clean uninstallation.
+
+---
+
+## Contributing, Changelog & License
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — development setup, adding new commands, PR checklist
+- [CHANGELOG.md](CHANGELOG.md) — version history
+- [SECURITY.md](SECURITY.md) — vulnerability reporting policy
+- [LICENSE](LICENSE) — MIT License © 2026 Mohamed A. Rahman (pl4gu5)
