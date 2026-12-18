@@ -9,10 +9,14 @@ pub fn run_vim(args: &[String], ctx: &mut CommandContext<'_>) -> i32 {
     run_editor("vim", args, ctx)
 }
 
+pub fn run_gedit(args: &[String], ctx: &mut CommandContext<'_>) -> i32 {
+    run_editor("gedit", args, ctx)
+}
+
 fn run_editor(preferred: &str, args: &[String], ctx: &mut CommandContext<'_>) -> i32 {
     if has_help_flag(args) {
         ctx.writeln_out(&format!("Usage: {} [FILE]...", preferred));
-        ctx.writeln_out("Opens the requested editor if installed on PATH, otherwise falls back to Notepad.");
+        ctx.writeln_out("Opens the requested editor if installed on PATH, otherwise launches Notepad.");
         ctx.writeln_out("      --help  display this help and exit");
         return 0;
     }
@@ -29,18 +33,23 @@ fn run_editor(preferred: &str, args: &[String], ctx: &mut CommandContext<'_>) ->
         })
         .collect();
 
-    let candidates: &[&str] = if preferred == "vim" {
-        &["vim", "nvim", "vi", "nano", "code", "notepad.exe"]
-    } else {
-        &["nano", "vim", "nvim", "code", "notepad.exe"]
+    let candidates: &[&str] = match preferred {
+        "vim" => &["vim", "nvim", "vi", "notepad.exe"],
+        "gedit" => &["gedit", "notepad.exe"],
+        _ => &["nano", "notepad.exe"],
     };
 
     for &cand in candidates {
         if let Some(exe) = find_on_path(cand, &ctx.env, &ctx.cwd, &home) {
-            if cand != preferred {
+            if cand != preferred && cand != "notepad.exe" {
                 ctx.eprintln_err(&format!(
                     "{}: not found on PATH; launching '{}' instead",
                     preferred, cand
+                ));
+            } else if cand == "notepad.exe" {
+                ctx.eprintln_err(&format!(
+                    "{}: not found on PATH; launching notepad instead",
+                    preferred
                 ));
             }
             return match spawn_interactive_process(&exe, &win_args, &ctx.cwd, &ctx.env) {

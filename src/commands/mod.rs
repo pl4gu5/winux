@@ -202,6 +202,7 @@ const REGISTRY: &[(&str, CommandFn)] = &[
     ("nano", sys::editor::run_nano),
     ("vim", sys::editor::run_vim),
     ("vi", sys::editor::run_vim),
+    ("gedit", sys::editor::run_gedit),
     // Archives
     ("tar", archive::tar::run),
     ("zip", archive::zip::run),

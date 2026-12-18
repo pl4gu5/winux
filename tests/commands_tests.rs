@@ -376,6 +376,12 @@ fn apt_help_and_package_aliases() {
     assert_eq!(code, 0);
     assert!(out.contains("Nothing to clean"));
 
+    for editor in ["nano", "vim", "gedit"] {
+        let (code, out, _) = run_in_dir(&dir, &format!("{} --help", editor));
+        assert_eq!(code, 0);
+        assert!(out.contains("Notepad"), "{} --help should mention Notepad", editor);
+    }
+
     let _ = fs::remove_dir_all(&dir);
 }
 

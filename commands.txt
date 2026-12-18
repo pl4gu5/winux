@@ -153,8 +153,9 @@ gzip / gunzip          | (no built-in)            | (System.IO.Compression)     
 ================================================================================
 6. EDITORS & DESKTOP UTILITIES
 ================================================================================
-nano <file>            | notepad <file>           | notepad <file>                | native (nano -> vim -> code -> notepad)
-vim / vi <file>        | notepad <file>           | notepad <file>                | native (vim -> nvim -> nano -> code -> notepad)
+nano <file>            | notepad <file>           | notepad <file>                | native (nano -> notepad)
+vim / vi <file>        | notepad <file>           | notepad <file>                | native (vim -> nvim -> vi -> notepad)
+gedit <file>           | notepad <file>           | notepad <file>                | native (gedit -> notepad)
 open / xdg-open <f>    | start "" <f>             | Invoke-Item <f>               | mapped -> cmd /c start
 pbcopy / xclip         | clip                     | Set-Clipboard                 | mapped -> clip
 pbpaste                | (no built-in)            | Get-Clipboard                 | not supported

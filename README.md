@@ -1,4 +1,8 @@
-# winux — LinuxShell for Windows
+<p align="center">
+  <img src="assets/winux.png" alt="winux icon" width="96" />
+</p>
+
+<h1 align="center">winux — LinuxShell for Windows</h1>
 
 A standalone, single-executable interactive shell for Windows 10/11 that runs standard Linux/Bash commands natively—no WSL, no Cygwin, no MSYS2, and no admin rights required for normal use.
 
@@ -25,6 +29,11 @@ user@WIN-PC:~/projects$ for f in *.txt; do echo "found: $f"; done
 ---
 
 ## Quick Start
+
+### Download Prebuilt Release (Easiest)
+Download from the **[Latest GitHub Release](https://github.com/pl4gu5/winux/releases/latest)**:
+- **`winux-setup.exe`** — standalone GUI installer (no admin rights required) with custom icon, user `PATH` setup, Windows Terminal profile, Desktop/Start Menu shortcuts, starter `~/.winuxrc`, and automatic `winget` check/install for `apt`. (Supports silent install via `winux-setup.exe --silent`.)
+- **`winux-v0.1.0-source.zip`** — clean source archive.
 
 ### Clone & Build from Source
 ```powershell
@@ -149,7 +158,7 @@ Status legend: **Implemented** (native, common flags + `--help`), **Partial** (p
 | `free` | Implemented | `-h -m -g` |
 | `sudo` | Partial | Triggers Windows UAC (`ShellExecuteW("runas")`); opens elevated console |
 | `man`, `help` | Implemented | Lists commands or prints `<cmd> --help` |
-| `nano`, `vim`, `vi` | Implemented | Launches installed `nano`/`vim`/`nvim`/`code`, else `notepad.exe` |
+| `nano`, `vim`, `vi`, `gedit` | Implemented | Launches installed `nano`/`vim`/`nvim`/`vi`/`gedit`, else `notepad.exe` |
 | `apt`, `apt-get` | Implemented | Windows package manager shim: `winget` with automatic `scoop` fallback + Linux name mapping |
 | `tar` | Implemented | `-c -x -t -z -f -C -v` (`.tar`, `.tar.gz`, `.tgz`) |
 | `zip`, `unzip` | Implemented | `zip -r -q`; `unzip -l -d -q` |
